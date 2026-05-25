@@ -16,6 +16,11 @@ jQuery(document).ready(function($) {
         return $.trim(value || '').replace(/\D/g, '').replace(/^0+/, '');
     }
 
+    function getNsnRange(callingCode) {
+        var ranges = m4w_phone_input_params.phone_nsn_ranges || {};
+        return ranges[callingCode] || null;
+    }
+
     function normalizePhoneToE164(value, country, selectedCallingCode) {
         var phone = $.trim(value || '').replace(/[^\d+]/g, '');
 
@@ -36,7 +41,21 @@ jQuery(document).ready(function($) {
             phone = callingCode + phone.replace(/^0+/, '');
         }
 
-        return /^\+[1-9][0-9]{6,14}$/.test(phone) ? phone : '';
+        if (!/^\+[1-9][0-9]{6,14}$/.test(phone)) {
+            return '';
+        }
+
+        if (selectedCallingCode && phone.indexOf(selectedCallingCode) === 0) {
+            var range = getNsnRange(selectedCallingCode);
+            if (range) {
+                var nsnLength = phone.length - selectedCallingCode.length;
+                if (nsnLength < range[0] || nsnLength > range[1]) {
+                    return '';
+                }
+            }
+        }
+
+        return phone;
     }
 
     function getNationalPhoneFromE164(value, callingCode) {
@@ -134,6 +153,7 @@ jQuery(document).ready(function($) {
             return;
         }
 
+        var $parent = $phone.closest('.form-row');
         var normalized = normalizePhoneToE164(
             $phone.val(),
             $('#billing_country').val() || m4w_phone_input_params.shop_country,
@@ -143,6 +163,9 @@ jQuery(document).ready(function($) {
         if (normalized) {
             var nationalPhone = getNationalPhoneFromE164(normalized, $('#billing_phone_calling_code').val());
             $phone.val(formatPhoneDigits(nationalPhone)).trigger('change');
+            $parent.removeClass('woocommerce-invalid woocommerce-invalid-required-field woocommerce-invalid-phone').addClass('woocommerce-validated');
+        } else if ($phone.val()) {
+            $parent.removeClass('woocommerce-validated').addClass('woocommerce-invalid');
         }
     }
 
@@ -168,5 +191,10 @@ jQuery(document).ready(function($) {
     $(document.body).on('updated_checkout', function() {
         buildPhonePrefixSelect($('#billing_phone'));
         syncPhonePrefixFromCountry(false);
+        normalizeBillingPhoneField();
+    });
+
+    $(document.body).on('checkout_error', function() {
+        normalizeBillingPhoneField();
     });
 });

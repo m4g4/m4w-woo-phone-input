@@ -95,7 +95,7 @@ if ( ! class_exists( 'M4W_Phone_Validator' ) ) {
 			}
 
 			$errors->add(
-				'm4w_invalid_billing_phone',
+				'billing_phone_required',
 				$this->get_error_message()
 			);
 		}
@@ -127,7 +127,7 @@ if ( ! class_exists( 'M4W_Phone_Validator' ) ) {
 
 			if ( ! $this->is_valid_phone( $phone, $country ) ) {
 				throw new Automattic\WooCommerce\StoreApi\Exceptions\RouteException(
-					'm4w_invalid_billing_phone',
+					'billing_phone',
 					$this->get_error_message(),
 					400
 				);
@@ -144,7 +144,13 @@ if ( ! class_exists( 'M4W_Phone_Validator' ) ) {
 				return true;
 			}
 
-			return $this->is_valid_e164_phone( $this->normalize_phone( $phone, $country, $calling_code ) );
+			$normalized = $this->normalize_phone( $phone, $country, $calling_code );
+
+			$calling_code = $this->normalize_calling_code(
+				$calling_code ?: $this->get_calling_code( $country )
+			);
+
+			return $this->is_valid_e164_phone( $normalized, $calling_code );
 		}
 
 		private function normalize_phone( $phone, $country = '', $calling_code = '' ) {
@@ -179,8 +185,103 @@ if ( ! class_exists( 'M4W_Phone_Validator' ) ) {
 			return $digits;
 		}
 
-		private function is_valid_e164_phone( $phone ) {
-			return (bool) preg_match( '/^\+[1-9][0-9]{6,14}$/', $phone );
+		private function is_valid_e164_phone( $phone, $calling_code = '' ) {
+			if ( ! preg_match( '/^\+[1-9][0-9]{6,14}$/', $phone ) ) {
+				return false;
+			}
+
+			if ( $calling_code !== '' ) {
+				$range = $this->get_nsn_range( $calling_code );
+				if ( $range !== null ) {
+					$nsn_length = strlen( $phone ) - strlen( $calling_code );
+					return $nsn_length >= $range[0] && $nsn_length <= $range[1];
+				}
+			}
+
+			return true;
+		}
+
+		public static function get_nsn_ranges() {
+			return [
+				'+1'   => [ 10, 10 ],
+				'+7'   => [ 10, 10 ],
+				'+20'  => [ 10, 10 ],
+				'+27'  => [ 9, 9 ],
+				'+30'  => [ 10, 10 ],
+				'+31'  => [ 9, 9 ],
+				'+32'  => [ 9, 9 ],
+				'+33'  => [ 9, 9 ],
+				'+34'  => [ 9, 9 ],
+				'+36'  => [ 9, 9 ],
+				'+39'  => [ 10, 10 ],
+				'+40'  => [ 9, 10 ],
+				'+41'  => [ 9, 10 ],
+				'+44'  => [ 10, 10 ],
+				'+45'  => [ 8, 8 ],
+				'+46'  => [ 9, 10 ],
+				'+47'  => [ 8, 8 ],
+				'+48'  => [ 9, 9 ],
+				'+49'  => [ 10, 11 ],
+				'+51'  => [ 9, 9 ],
+				'+54'  => [ 10, 10 ],
+				'+55'  => [ 10, 11 ],
+				'+56'  => [ 9, 9 ],
+				'+57'  => [ 10, 10 ],
+				'+60'  => [ 9, 10 ],
+				'+61'  => [ 9, 9 ],
+				'+62'  => [ 10, 11 ],
+				'+63'  => [ 10, 10 ],
+				'+64'  => [ 9, 9 ],
+				'+65'  => [ 8, 8 ],
+				'+66'  => [ 9, 9 ],
+				'+81'  => [ 10, 10 ],
+				'+82'  => [ 9, 10 ],
+				'+84'  => [ 9, 10 ],
+				'+86'  => [ 11, 11 ],
+				'+90'  => [ 10, 10 ],
+				'+91'  => [ 10, 10 ],
+				'+92'  => [ 10, 10 ],
+				'+212' => [ 9, 9 ],
+				'+234' => [ 10, 10 ],
+				'+254' => [ 9, 10 ],
+				'+351' => [ 9, 9 ],
+				'+353' => [ 9, 9 ],
+				'+358' => [ 9, 10 ],
+				'+359' => [ 9, 9 ],
+				'+370' => [ 8, 8 ],
+				'+371' => [ 8, 8 ],
+				'+372' => [ 7, 8 ],
+				'+373' => [ 8, 8 ],
+				'+374' => [ 8, 8 ],
+				'+375' => [ 9, 9 ],
+				'+380' => [ 9, 9 ],
+				'+381' => [ 9, 9 ],
+				'+382' => [ 8, 9 ],
+				'+385' => [ 9, 9 ],
+				'+386' => [ 8, 8 ],
+				'+387' => [ 8, 8 ],
+				'+389' => [ 8, 8 ],
+				'+420' => [ 9, 9 ],
+				'+421' => [ 9, 9 ],
+				'+886' => [ 9, 9 ],
+				'+972' => [ 9, 9 ],
+				'+992' => [ 9, 9 ],
+				'+993' => [ 8, 8 ],
+				'+994' => [ 9, 9 ],
+				'+995' => [ 9, 9 ],
+				'+996' => [ 9, 9 ],
+				'+998' => [ 9, 9 ],
+			];
+		}
+
+		private function get_nsn_range( $calling_code ) {
+			$ranges = self::get_nsn_ranges();
+
+			return apply_filters(
+				'm4w_phone_nsn_range',
+				isset( $ranges[ $calling_code ] ) ? $ranges[ $calling_code ] : null,
+				$calling_code
+			);
 		}
 
 		private function digits_with_prefix( $phone ) {
