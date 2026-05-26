@@ -147,6 +147,19 @@ jQuery(document).ready(function($) {
         }
     }
 
+    function setPhoneError(message) {
+        var $phone = $('#billing_phone');
+        if (!$phone.length) return;
+        var $parent = $phone.closest('.form-row');
+        $parent.find('.m4w-phone-validation-error').remove();
+        if (message) {
+            $('<span>', {
+                class: 'm4w-phone-validation-error',
+                text: message
+            }).insertAfter($phone.closest('.m4w-phone-input-wrapper').length ? $phone.closest('.m4w-phone-input-wrapper') : $phone);
+        }
+    }
+
     function normalizeBillingPhoneField() {
         var $phone = $('#billing_phone');
         if (!$phone.length) {
@@ -164,8 +177,12 @@ jQuery(document).ready(function($) {
             var nationalPhone = getNationalPhoneFromE164(normalized, $('#billing_phone_calling_code').val());
             $phone.val(formatPhoneDigits(nationalPhone)).trigger('change');
             $parent.removeClass('woocommerce-invalid woocommerce-invalid-required-field woocommerce-invalid-phone').addClass('woocommerce-validated');
+            setPhoneError('');
         } else if ($phone.val()) {
             $parent.removeClass('woocommerce-validated').addClass('woocommerce-invalid');
+            setPhoneError(__('Neplatné telefónne číslo.', m4w_phone_input_text_domain));
+        } else {
+            setPhoneError('');
         }
     }
 

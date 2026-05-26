@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0
+
+- Added inline validation error message below the phone field on invalid input.
+- Updated Czech and Slovak translations.
+
 ## 1.1.0
 
 - Added NSN (National Significant Number) range validation per country for more accurate phone number validation.

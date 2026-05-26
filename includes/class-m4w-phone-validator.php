@@ -62,10 +62,7 @@ if ( ! class_exists( 'M4W_Phone_Validator' ) ) {
 
 			$fields['billing'][ self::FIELD_CALLING_CODE ] = [
 				'type'     => 'hidden',
-				'required' => false,
-				'priority' => isset( $fields['billing']['billing_phone']['priority'] )
-					? $fields['billing']['billing_phone']['priority'] + 1
-					: 101,
+				'required' => false
 			];
 
 			return $fields;

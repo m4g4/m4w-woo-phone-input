@@ -22,3 +22,10 @@
     color: #666;
     opacity: 1;
 }
+
+.m4w-phone-validation-error {
+    color: var(--wc-red, currentColor);
+    display: block;
+    font-size: 0.85em;
+    margin-top: 4px;
+}
