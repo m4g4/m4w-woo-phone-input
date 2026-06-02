@@ -70,8 +70,23 @@ if ( ! class_exists( 'M4W_Phone_Input' ) ) {
 	}
 }
 
-if ( in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', get_option( 'active_plugins' ) ), true ) ) {
-	require_once M4W_PHONE_INPUT_DIR . '/includes/class-m4w-phone-validator.php';
-	new M4W_Phone_Validator();
-	new M4W_Phone_Input();
+if ( ! function_exists( 'm4w_phone_input_bootstrap' ) ) {
+	function m4w_phone_input_bootstrap() {
+		static $loaded = false;
+
+		if ( $loaded || ( ! class_exists( 'WooCommerce' ) && ! function_exists( 'WC' ) ) ) {
+			return;
+		}
+
+		$loaded = true;
+		require_once M4W_PHONE_INPUT_DIR . '/includes/class-m4w-phone-validator.php';
+		new M4W_Phone_Validator();
+		new M4W_Phone_Input();
+	}
+}
+
+if ( did_action( 'plugins_loaded' ) ) {
+	m4w_phone_input_bootstrap();
+} else {
+	add_action( 'plugins_loaded', 'm4w_phone_input_bootstrap', 0 );
 }
