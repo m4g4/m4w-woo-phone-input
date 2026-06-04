@@ -2,7 +2,7 @@
 /*
  * Plugin Name: M4W Phone Input
  * Description: International phone input with country calling code prefix for WooCommerce checkout.
- * Version: 1.1.1
+ * Version: 1.2.1
  * Author: m4g4
  * License: MIT
  * Text Domain: m4w-phone-input
@@ -54,7 +54,7 @@ if ( ! class_exists( 'M4W_Phone_Input' ) ) {
 			wp_enqueue_script(
 				'm4w-phone-input',
 				plugins_url( 'js/m4w-phone-input.js', __FILE__ ),
-				[ 'jquery', 'wp-i18n' ],
+				[ 'jquery' ],
 				M4W_PHONE_INPUT_VERSION,
 				true
 			);
@@ -63,9 +63,9 @@ if ( ! class_exists( 'M4W_Phone_Input' ) ) {
 				'shop_country'                => M4W_Phone_Validator::get_shop_country(),
 				'phone_country_calling_codes' => M4W_Phone_Validator::get_country_calling_codes(),
 				'phone_nsn_ranges'            => M4W_Phone_Validator::get_nsn_ranges(),
+				'phone_prefix_label'          => __( 'Phone prefix', 'm4w-phone-input' ),
+				'invalid_phone_message'       => __( 'Invalid phone number.', 'm4w-phone-input' ),
 			] );
-
-			wp_set_script_translations( 'm4w-phone-input', 'm4w-phone-input', M4W_PHONE_INPUT_DIR . '/languages' );
 		}
 	}
 }

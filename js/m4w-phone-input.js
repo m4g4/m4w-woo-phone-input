@@ -1,6 +1,3 @@
-var m4w_phone_input_text_domain = 'm4w-phone-input';
-var __ = wp.i18n.__;
-
 jQuery(document).ready(function($) {
     function getPhoneCountryCallingCode(country) {
         var codes = m4w_phone_input_params.phone_country_calling_codes || {};
@@ -95,7 +92,7 @@ jQuery(document).ready(function($) {
         var $select = $('<select>', {
             id: 'billing_phone_calling_code_select',
             class: 'm4w-phone-prefix-select',
-            'aria-label': __('Telefónna predvoľba', m4w_phone_input_text_domain)
+            'aria-label': m4w_phone_input_params.phone_prefix_label
         });
 
         countries.forEach(function(country) {
@@ -180,7 +177,7 @@ jQuery(document).ready(function($) {
             setPhoneError('');
         } else if ($phone.val()) {
             $parent.removeClass('woocommerce-validated').addClass('woocommerce-invalid');
-            setPhoneError(__('Neplatné telefónne číslo.', m4w_phone_input_text_domain));
+            setPhoneError(m4w_phone_input_params.invalid_phone_message);
         } else {
             setPhoneError('');
         }

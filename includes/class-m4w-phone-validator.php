@@ -55,7 +55,7 @@ if ( ! class_exists( 'M4W_Phone_Validator' ) ) {
 				return $fields;
 			}
 
-			$fields['billing']['billing_phone']['placeholder'] = __( 'Napr. 987 654 321', 'm4w-phone-input' );
+			$fields['billing']['billing_phone']['placeholder'] = __( 'e.g. 987 654 321', 'm4w-phone-input' );
 			$fields['billing']['billing_phone']['custom_attributes']['inputmode'] = 'numeric';
 			$fields['billing']['billing_phone']['custom_attributes']['pattern'] = '[0-9]*';
 			$fields['billing']['billing_phone']['custom_attributes']['autocomplete'] = 'tel-national';
@@ -317,7 +317,7 @@ if ( ! class_exists( 'M4W_Phone_Validator' ) ) {
 		}
 
 		private function get_error_message() {
-			return __( 'Zadajte <strong>telefónne číslo</strong> v platnom formáte.', 'm4w-phone-input' );
+			return __( 'Please enter a valid <strong>phone number</strong>.', 'm4w-phone-input' );
 		}
 	}
 }
