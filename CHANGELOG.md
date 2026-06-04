@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+- Changed the way how the plugin is loaded (Woocommerce dependency loading mechanism changed)
+
 ## 1.2.0
 
 - Added inline validation error message below the phone field on invalid input.

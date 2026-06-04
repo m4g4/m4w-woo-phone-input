@@ -2,7 +2,7 @@
 /*
  * Plugin Name: M4W Phone Input
  * Description: International phone input with country calling code prefix for WooCommerce checkout.
- * Version: 1.1.0
+ * Version: 1.1.1
  * Author: m4g4
  * License: MIT
  * Text Domain: m4w-phone-input
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'M4W_PHONE_INPUT_VERSION', '1.1.0' );
+define( 'M4W_PHONE_INPUT_VERSION', '1.2.1' );
 define( 'M4W_PHONE_INPUT_DIR', __DIR__ );
 
 if ( ! class_exists( 'M4W_Phone_Input' ) ) {
@@ -20,7 +20,7 @@ if ( ! class_exists( 'M4W_Phone_Input' ) ) {
 	class M4W_Phone_Input {
 
 		public function __construct() {
-			add_action( 'plugins_loaded', [ $this, 'load_textdomain' ] );
+			$this->load_textdomain();
 			add_action( 'wp_footer', [ $this, 'enqueue_styles' ] );
 			add_action( 'wp_footer', [ $this, 'enqueue_scripts' ] );
 		}
@@ -70,23 +70,10 @@ if ( ! class_exists( 'M4W_Phone_Input' ) ) {
 	}
 }
 
-if ( ! function_exists( 'm4w_phone_input_bootstrap' ) ) {
-	function m4w_phone_input_bootstrap() {
-		static $loaded = false;
+add_action( 'woocommerce_loaded', 'm4w_phone_input_bootstrap' );
 
-		if ( $loaded || ( ! class_exists( 'WooCommerce' ) && ! function_exists( 'WC' ) ) ) {
-			return;
-		}
-
-		$loaded = true;
-		require_once M4W_PHONE_INPUT_DIR . '/includes/class-m4w-phone-validator.php';
-		new M4W_Phone_Validator();
-		new M4W_Phone_Input();
-	}
-}
-
-if ( did_action( 'plugins_loaded' ) ) {
-	m4w_phone_input_bootstrap();
-} else {
-	add_action( 'plugins_loaded', 'm4w_phone_input_bootstrap', 0 );
+function m4w_phone_input_bootstrap() {
+	require_once M4W_PHONE_INPUT_DIR . '/includes/class-m4w-phone-validator.php';
+	new M4W_Phone_Validator();
+	new M4W_Phone_Input();
 }
