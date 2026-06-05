@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.2 – 2026-06-05
+
+### Changed
+- `normalizeBillingPhoneField` now accepts a `setValidationClasses` parameter.
+- Validation classes (`woocommerce-validated`/`woocommerce-invalid`) are only toggled when the parameter is `true`, preventing the green border on page load for pre-filled phone numbers.
+
 ## 1.2.1 – 2026-06-04
 
 ### Changed

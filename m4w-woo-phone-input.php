@@ -2,7 +2,7 @@
 /*
  * Plugin Name: M4W Phone Input
  * Description: International phone input with country calling code prefix for WooCommerce checkout.
- * Version: 1.2.1
+ * Version: 1.2.2
  * Author: m4g4
  * License: MIT
  * Text Domain: m4w-phone-input
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'M4W_PHONE_INPUT_VERSION', '1.2.1' );
+define( 'M4W_PHONE_INPUT_VERSION', '1.2.2' );
 define( 'M4W_PHONE_INPUT_DIR', __DIR__ );
 
 if ( ! class_exists( 'M4W_Phone_Input' ) ) {
